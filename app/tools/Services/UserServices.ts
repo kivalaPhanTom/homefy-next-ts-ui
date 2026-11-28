@@ -9,6 +9,7 @@ export const Service = {
     logoutApi,
     authorizationApi,
     forgotPasswordApi,
+    resetPasswordApi,
     updateUserProfileApi,
     getUserProfileApi,
     changePasswordApi
@@ -21,7 +22,8 @@ const servicePattern = {
     userRemoveLike:'room/favorite/remove',
     logout:'users/revoke_token',
     authorization:'',
-    forgotPassword:'',
+    forgotPassword:'users/forgot-password',
+    resetPassword:'users/reset-password',
     updateUserProfile:'users/profile/me/update',
     getUserProfile:'users/profile/me',
     changePassword:'users/change_password'
@@ -50,6 +52,9 @@ function authorizationApi(data:any) {
 }
 function forgotPasswordApi(data:any) {
     return homefyInstance.post(servicePattern.forgotPassword, data);
+}
+function resetPasswordApi(data:any) {
+    return homefyInstance.post(servicePattern.resetPassword, data);
 }
 function updateUserProfileApi(data:any) {
     return homefyInstancePut.put(servicePattern.updateUserProfile, data);

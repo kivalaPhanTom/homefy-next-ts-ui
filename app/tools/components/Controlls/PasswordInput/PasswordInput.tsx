@@ -6,13 +6,14 @@ interface PasswordInputProps {
     label?: string;
     name: string;
     rules?: any[];
+    dependencies?: string[];
     disabled?: boolean;
     placeholder?: string;
     allowClear?: boolean;
     prefix?: React.ReactNode;
 }
 function PasswordInput(props: PasswordInputProps) {
-    const { label, name, rules = [], disabled = false, placeholder = "", allowClear = true, prefix = null } = props;
+    const { label, name, rules = [], dependencies, disabled = false, placeholder = "", allowClear = true, prefix = null } = props;
     const [passwordVisible, setPasswordVisible] = useState(false)
 
     useEffect(() => {
@@ -28,6 +29,7 @@ function PasswordInput(props: PasswordInputProps) {
                     marginBottom: 0,
                 }}
                 name={name}
+                dependencies={dependencies}
                 rules={rules}
             >
                 <Input.Password
