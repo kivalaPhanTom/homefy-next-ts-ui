@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from 'next/link'
 import { HiOutlineUser } from 'react-icons/hi2'
 import { CiCircleList } from "react-icons/ci";
+import { IoHeartOutline } from 'react-icons/io5'
 import { useDispatch } from 'react-redux'
 import styles from './Header.module.scss'
 import { logOut } from '@/Redux/Actions/UserAction'
@@ -34,6 +35,10 @@ function AccoutMenuPopup(props: AccoutMenuPopupProps) {
             <Link href={'/profile'} className={styles.menuAccItem} onClick={handleClosePopover}>
                 <HiOutlineUser className={styles.accIcon} />
                 <p>Thông tin</p>
+            </Link>
+            <Link href={'/favorites'} className={styles.menuAccItem} onClick={handleClosePopover}>
+                <IoHeartOutline className={styles.accIcon} />
+                <p>Phòng đã thích</p>
             </Link>
             <Link href={'/booking-list'} className={styles.menuAccItem} onClick={handleClosePopover}>
                 <CiCircleList className={styles.accIcon} />

@@ -1,153 +1,102 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ConfigProvider, Select } from 'antd'
+import dayjs from 'dayjs'
+import viVN from 'antd/locale/vi_VN'
+import 'dayjs/locale/vi'
+import { Alert, ConfigProvider, Pagination, Spin } from 'antd'
 import { CiLocationOn, CiUser, CiCalendar } from 'react-icons/ci'
 import { LiaBathSolid } from 'react-icons/lia'
 import { IoHeart, IoHeartOutline } from 'react-icons/io5'
 import { HiOutlineArrowsUpDown, HiChevronDown, HiCheck } from 'react-icons/hi2'
-import dayjs from 'dayjs'
+import SliderImg from '@/components/RoomItem/SliderImg'
 import { bathroom_type, bed_size } from '@/common/ParamsCommon/ParamsCommon'
+import { useGetFavoriteRoomsQuery, useRemoveFavoriteRoomMutation } from '@/RTK_Query/FavoriteRooms_Query'
+import type { favoriteRoomType } from '@/Services/FavoriteRoomService'
 import styles from './page.module.scss'
 
 const PRIMARY = '#5b21b6'
 
-type FavRoom = {
-  id: string
-  name: string
-  price: number
-  bed_size: string
-  address: string
-  date_available: string
-  num_bed: number
-  bathroom_type: string
-  max_guests: number
-  num_bedroom: number
-  num_bathroom: number
-  savedAt: string
-  placeholder: string
-  gradient: string
-}
-
-// TODO: thay bằng useLazyGetFavouriteRoomsQuery khi nối API
-const FAVOURITE_ROOMS: FavRoom[] = [
-  {
-    id: 'fav-1',
-    name: 'Ocean View Homestay Đà Nẵng',
-    price: 850000,
-    bed_size: 'double',
-    address: '12 Bạch Đằng, Hải Châu, Đà Nẵng',
-    date_available: '2026-12-01',
-    num_bed: 2,
-    bathroom_type: 'own',
-    max_guests: 4,
-    num_bedroom: 2,
-    num_bathroom: 1,
-    savedAt: '2026-11-17T09:00:00',
-    placeholder: '🏠',
-    gradient: 'g1',
-  },
-  {
-    id: 'fav-2',
-    name: 'Villa Hồ Tây Nghỉ Dưỡng',
-    price: 2400000,
-    bed_size: 'king',
-    address: '05 Xuân Diệu, Tây Hồ, Hà Nội',
-    date_available: '2026-11-15',
-    num_bed: 3,
-    bathroom_type: 'ensuite',
-    max_guests: 6,
-    num_bedroom: 3,
-    num_bathroom: 2,
-    savedAt: '2026-11-16T15:30:00',
-    placeholder: '🏡',
-    gradient: 'g2',
-  },
-  {
-    id: 'fav-3',
-    name: 'Căn Hộ Trung Tâm Sài Gòn',
-    price: 1250000,
-    bed_size: 'queen',
-    address: '27 Nguyễn Huệ, Quận 1, TP.HCM',
-    date_available: '2026-11-20',
-    num_bed: 1,
-    bathroom_type: 'own',
-    max_guests: 2,
-    num_bedroom: 1,
-    num_bathroom: 1,
-    savedAt: '2026-11-15T20:10:00',
-    placeholder: '🏢',
-    gradient: 'g3',
-  },
-  {
-    id: 'fav-4',
-    name: 'Bungalow Rừng Dừa Bến Tre',
-    price: 780000,
-    bed_size: 'single',
-    address: 'Ấp 5, Châu Thành, Bến Tre',
-    date_available: '2026-11-25',
-    num_bed: 1,
-    bathroom_type: 'own',
-    max_guests: 3,
-    num_bedroom: 1,
-    num_bathroom: 1,
-    savedAt: '2026-11-14T08:45:00',
-    placeholder: '🌴',
-    gradient: 'g4',
-  },
-  {
-    id: 'fav-5',
-    name: 'Khách Sạn View Biển Nha Trang',
-    price: 1600000,
-    bed_size: 'double',
-    address: '28 Trần Phú, Nha Trang, Khánh Hòa',
-    date_available: '2026-12-01',
-    num_bed: 1,
-    bathroom_type: 'ensuite',
-    max_guests: 2,
-    num_bedroom: 1,
-    num_bathroom: 1,
-    savedAt: '2026-11-13T19:20:00',
-    placeholder: '🌊',
-    gradient: 'g5',
-  },
-  {
-    id: 'fav-6',
-    name: 'Biệt Thự Đồi Sam Sơn',
-    price: 3200000,
-    bed_size: 'king',
-    address: 'Hoa Hướng Dương, Sầm Sơn, Thanh Hóa',
-    date_available: '2026-12-05',
-    num_bed: 4,
-    bathroom_type: 'own',
-    max_guests: 8,
-    num_bedroom: 4,
-    num_bathroom: 3,
-    savedAt: '2026-11-12T11:05:00',
-    placeholder: '⛰️',
-    gradient: 'g6',
-  },
-]
-
-type SortKey = 'saved-desc' | 'price-asc' | 'price-desc'
+type SortKey = 'default' | 'PRICE_ASC' | 'PRICE_DESC'
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: 'saved-desc', label: 'Mới lưu nhất' },
-  { value: 'price-asc', label: 'Giá từ thấp đến cao' },
-  { value: 'price-desc', label: 'Giá từ cao đến thấp' },
+  { value: 'default', label: 'Mặc định' },
+  { value: 'PRICE_ASC', label: 'Giá từ thấp đến cao' },
+  { value: 'PRICE_DESC', label: 'Giá từ cao đến thấp' },
 ]
 
 function formatPrice(value: number): string {
   return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}đ`
 }
 
-function FavCard({ room, onRemove }: { room: FavRoom; onRemove: () => void }) {
+function SortDropdown({ value, onChange }: { value: SortKey; onChange: (next: SortKey) => void }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const current = SORT_OPTIONS.find((option) => option.value === value) ?? SORT_OPTIONS[0]
+
+  useEffect(() => {
+    if (!open) return
+    const handlePointerDown = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
+  return (
+    <div className={styles.sortWrap} ref={rootRef}>
+      <button
+        type='button'
+        className={`${styles.sort} ${open ? styles.sortOpen : ''}`}
+        aria-haspopup='listbox'
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <HiOutlineArrowsUpDown className={styles.sortIcon} aria-hidden='true' />
+        <span className={styles.sortLabel}>Sắp xếp</span>
+        <span className={styles.sortValue}>{current?.label}</span>
+        <HiChevronDown className={`${styles.sortChevron} ${open ? styles.sortChevronUp : ''}`} aria-hidden='true' />
+      </button>
+      {open && (
+        <div className={styles.sortMenu} role='listbox' aria-label='Tùy chọn sắp xếp'>
+          {SORT_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type='button'
+              role='option'
+              aria-selected={option.value === value}
+              className={`${styles.sortItem} ${option.value === value ? styles.sortItemOn : ''}`}
+              onClick={() => {
+                onChange(option.value)
+                setOpen(false)
+              }}
+            >
+              <span>{option.label}</span>
+              {option.value === value && <HiCheck aria-hidden='true' />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function FavCard({ room, disabled, onRemove }: { room: favoriteRoomType; disabled: boolean; onRemove: () => void }) {
   return (
     <div className={styles.card}>
-      <div className={`${styles.img} ${styles[room.gradient]}`}>
-        <span aria-hidden='true'>{room.placeholder}</span>
-        <button type='button' aria-label='Bỏ yêu thích' className={styles.heart} onClick={onRemove}>
+      <div className={styles.img}>
+        <div className={styles.roomSlider}>
+          <SliderImg data={room.images ?? []} href={`/room-detail/${room.id}`} alt={room.name || 'Ảnh phòng'} />
+        </div>
+        <button type='button' aria-label='Bỏ yêu thích' className={styles.heart} disabled={disabled} onClick={onRemove}>
           <IoHeart />
         </button>
       </div>
@@ -159,7 +108,6 @@ function FavCard({ room, onRemove }: { room: FavRoom; onRemove: () => void }) {
         <div className={styles.hr} />
         <div className={styles.meta}>
           {room.date_available != null && <span className={styles.mi}><CiCalendar />Có từ {dayjs(room.date_available).format('DD/MM/YYYY')}</span>}
-          {room.num_bed != null && <span className={styles.mi}>{room.num_bed} giường ngủ</span>}
           {room.bathroom_type && <span className={styles.mi}><LiaBathSolid />{bathroom_type.find((item) => item.code === room.bathroom_type)?.name ?? room.bathroom_type}</span>}
           <span className={styles.mi}><CiUser />Tối đa {room.max_guests} khách</span>
         </div>
@@ -170,44 +118,43 @@ function FavCard({ room, onRemove }: { room: FavRoom; onRemove: () => void }) {
 }
 
 function FavoritesContent() {
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set(FAVOURITE_ROOMS.map((room) => room.id)))
-  const [sort, setSort] = useState<SortKey>('saved-desc')
-  const [isMobile, setIsMobile] = useState(false)
-  const [mbVisible, setMbVisible] = useState(2)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(12)
+  const [sort, setSort] = useState<SortKey>('default')
+  const { data: cachedResult, currentData: listResult, isFetching, error: listError, refetch } = useGetFavoriteRoomsQuery({
+    page,
+    pageSize,
+    sort: sort === 'default' ? undefined : sort,
+  })
+  const [removeRoom, { isLoading: isRemoving, error: removeError }] = useRemoveFavoriteRoomMutation()
 
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)')
-    const update = () => setIsMobile(mq.matches)
-    update()
-    mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
-  }, [])
+  const rooms = useMemo(() => listResult?.data ?? [], [listResult])
+  const total = listResult?.count ?? cachedResult?.count ?? 0
 
-  const rooms = useMemo(() => FAVOURITE_ROOMS.filter((room) => savedIds.has(room.id)), [savedIds])
-
-  const sorted = useMemo(() => {
-    const next = [...rooms]
-    if (sort === 'price-asc') next.sort((a, b) => a.price - b.price)
-    else if (sort === 'price-desc') next.sort((a, b) => b.price - a.price)
-    else next.sort((a, b) => dayjs(b.savedAt).valueOf() - dayjs(a.savedAt).valueOf())
-    return next
-  }, [rooms, sort])
-
-  const visibleRooms = isMobile ? sorted.slice(0, mbVisible) : sorted
-  const remaining = sorted.length - mbVisible
-
-  const removeSaved = (id: string) => {
-    setSavedIds((prev) => {
-      const next = new Set(prev)
-      next.delete(id)
-      return next
-    })
+  const handleSortChange = (next: SortKey) => {
+    setSort(next)
+    setPage(1)
   }
 
-  const clearAll = () => {
-    setSavedIds(new Set())
-    setMbVisible(2)
+  const handleRemove = (id: string) => {
+    const wasLastOnPage = rooms.length === 1 && page >= Math.ceil(total / pageSize)
+    removeRoom({ room_id: id })
+      .unwrap()
+      .then(() => {
+        if (wasLastOnPage && page > 1) setPage(page - 1)
+      })
+      .catch(() => {
+        // lỗi đã hiển thị qua removeError
+      })
   }
+
+  const listErrorMessage = listError
+    ? 'status' in listError && listError.status === 401
+      ? 'Vui lòng đăng nhập để xem danh sách phòng đã thích.'
+      : 'Không thể tải danh sách phòng đã thích. Vui lòng thử lại.'
+    : ''
+  const removeFailed = Boolean(removeError)
+  const showEmpty = !isFetching && !listErrorMessage && rooms.length === 0
 
   return (
     <main className={styles.page}>
@@ -216,41 +163,30 @@ function FavoritesContent() {
           <div>
             <h2 className={styles.pageTitle}>Phòng đã thích</h2>
             <div className={styles.sub}>
-              {rooms.length > 0 ? `${rooms.length} chỗ nghỉ đã lưu · Cập nhật ${dayjs().format('DD/MM/YYYY')}` : 'Danh sách trống'}
+              {total > 0 ? `${total} chỗ nghỉ đã lưu · Cập nhật ${dayjs().format('DD/MM/YYYY')}` : 'Danh sách trống'}
             </div>
           </div>
-          {rooms.length > 0 && (
-            <ConfigProvider theme={{ token: { colorPrimary: PRIMARY, borderRadius: 12, fontFamily: 'inherit' } }}>
-              <div className={styles.toolbarRight}>
-                <button type='button' className={styles.clear} onClick={clearAll}>Xóa tất cả</button>
-                <div className={styles.sort}>
-                  <HiOutlineArrowsUpDown className={styles.sortIcon} aria-hidden='true' />
-                  <label htmlFor='fav-sort' className={styles.sortLabel}>Sắp xếp</label>
-                  <Select
-                    id='fav-sort'
-                    aria-label='Sắp xếp danh sách yêu thích'
-                    className={styles.sortSelect}
-                    variant='borderless'
-                    value={sort}
-                    onChange={(value: SortKey) => setSort(value)}
-                    suffixIcon={<HiChevronDown />}
-                    options={SORT_OPTIONS}
-                    classNames={{ popup: { root: styles.sortMenu } }}
-                    optionRender={(option) => (
-                      <span className={styles.sortOption}>
-                        {option.label}
-                        {option.value === sort && <HiCheck aria-hidden='true' />}
-                      </span>
-                    )}
-                    placement='bottomRight'
-                  />
-                </div>
-              </div>
-            </ConfigProvider>
+          {total > 0 && (
+            <div className={styles.toolbarRight}>
+              <SortDropdown value={sort} onChange={handleSortChange} />
+            </div>
           )}
         </div>
 
-        {rooms.length === 0 ? (
+        {listErrorMessage && (
+          <Alert
+            className={styles.favAlert}
+            type='error'
+            showIcon
+            title={listErrorMessage}
+            action={<button type='button' onClick={() => void refetch()} disabled={isFetching}>Thử lại</button>}
+          />
+        )}
+        {removeFailed && (
+          <Alert className={styles.favAlert} type='error' showIcon title='Không thể bỏ yêu thích phòng này. Vui lòng thử lại.' />
+        )}
+
+        {showEmpty ? (
           <div className={styles.emptyWrap}>
             <div className={styles.bigHeart}><IoHeartOutline aria-hidden='true' /></div>
             <h3>Chưa có phòng nào được lưu</h3>
@@ -259,38 +195,50 @@ function FavoritesContent() {
           </div>
         ) : (
           <>
-            <div className={styles.mChips} role='tablist' aria-label='Sắp xếp'>
-              {SORT_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type='button'
-                  aria-pressed={sort === option.value}
-                  className={`${styles.mChip} ${sort === option.value ? styles.mChipOn : ''}`}
-                  onClick={() => setSort(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.grid}>
-              {visibleRooms.map((room) => (
-                <FavCard key={room.id} room={room} onRemove={() => removeSaved(room.id)} />
-              ))}
-            </div>
-
-            {!isMobile && (
-              <div className={styles.pageNav}>
-                <span className={styles.pgTotal}>Tổng {rooms.length} chỗ nghỉ</span>
+            {rooms.length > 0 && (
+              <div className={styles.mChips} role='tablist' aria-label='Sắp xếp'>
+                {SORT_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type='button'
+                    aria-pressed={sort === option.value}
+                    className={`${styles.mChip} ${sort === option.value ? styles.mChipOn : ''}`}
+                    onClick={() => handleSortChange(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
             )}
 
-            {isMobile && remaining > 0 && (
-              <div className={styles.mBottom}>
-                <button type='button' onClick={() => setMbVisible(sorted.length)}>
-                  Tải thêm {remaining} chỗ nghỉ nữa
-                </button>
+            {isFetching && rooms.length === 0 ? (
+              <div className={styles.loading} role='status'><Spin /><p>Đang tải danh sách phòng...</p></div>
+            ) : (
+              <div className={styles.grid} aria-busy={isFetching}>
+                {rooms.map((room) => (
+                  <FavCard key={room.id} room={room} disabled={isRemoving} onRemove={() => handleRemove(room.id)} />
+                ))}
               </div>
+            )}
+
+            {total > 0 && (
+              <ConfigProvider locale={viVN} theme={{ token: { colorPrimary: PRIMARY, borderRadius: 10 } }}>
+                <div className={styles.pageNav}>
+                  <Pagination
+                    current={page}
+                    pageSize={pageSize}
+                    total={total}
+                    showSizeChanger
+                    pageSizeOptions={[12, 24, 48]}
+                    disabled={isFetching}
+                    showTotal={(totalCount) => `Tổng ${totalCount} chỗ nghỉ`}
+                    onChange={(nextPage, nextSize) => {
+                      setPage(nextSize === pageSize ? nextPage : 1)
+                      setPageSize(nextSize)
+                    }}
+                  />
+                </div>
+              </ConfigProvider>
             )}
           </>
         )}

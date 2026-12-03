@@ -42,7 +42,7 @@ interface EditableRoom extends Omit<roomObjectType, 'status' | 'date_available'>
   date_available: number | null
   description: string
   minimum_stay?: number | null
-  version: number
+  version?: number
 }
 
 function EditListingForm(props: EditListingFormProps) {
@@ -249,7 +249,11 @@ function EditListingForm(props: EditListingFormProps) {
   }
 
   const onFinish = (values: Record<string, any>): void => {
-    const version: unknown = form.getFieldValue('version')
+    const rawVersion = listingInfo?.version ?? form.getFieldValue('version') ?? values.version
+    const version = typeof rawVersion === 'number'
+      ? rawVersion
+      : (rawVersion !== undefined && rawVersion !== null && !isNaN(Number(rawVersion)) ? Number(rawVersion) : undefined)
+
     if (typeof version !== 'number' || !Number.isInteger(version)) {
       Notification.openNotificationError('Không đọc được phiên bản của phòng. Vui lòng tải lại trang.')
       return

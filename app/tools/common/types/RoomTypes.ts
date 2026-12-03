@@ -14,6 +14,7 @@ interface imageObject {
 }
 export interface roomObjectType {
     id: string,
+    version?: number,
     code: string,
     name: string,
     address: string,
@@ -79,6 +80,7 @@ export interface updateRoomToReduxType {
 
 export interface RoomDetail {
     id: string;
+    version?: number;
     code: string;
     name: string;
     address: string;

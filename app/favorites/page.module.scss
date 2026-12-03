@@ -57,28 +57,37 @@ $shadow: 0 3px 20px rgba(8, 15, 52, 0.08);
   white-space: nowrap;
 }
 
+.sortWrap {
+  position: relative;
+}
+
 .sort {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 8px 14px;
   background: #fff;
   border: 1px solid $lineSoft;
   border-radius: 14px;
   box-shadow: 0 4px 16px rgba(38, 22, 66, 0.04);
+  cursor: pointer;
   white-space: nowrap;
   transition: border-color 0.2s, box-shadow 0.2s;
 
-  &:hover,
-  &:focus-within {
+  &:hover {
     border-color: rgba($primary, 0.35);
     box-shadow: 0 4px 16px rgba($primary, 0.08);
   }
 }
 
+.sortOpen {
+  border-color: rgba($primary, 0.45);
+  box-shadow: 0 4px 16px rgba($primary, 0.1);
+}
+
 .sortIcon {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   color: $primary;
   flex-shrink: 0;
 }
@@ -88,56 +97,86 @@ $shadow: 0 3px 20px rgba(8, 15, 52, 0.08);
   color: $gray;
 }
 
-.sortSelect {
-  min-width: 160px;
+.sortValue {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: $primaryDark;
+}
 
-  :global(.ant-select-content) {
-    color: $primaryDark;
+.sortChevron {
+  width: 14px;
+  height: 14px;
+  color: $gray;
+  flex-shrink: 0;
+  margin-left: 2px;
+  transition: transform 0.2s;
+}
+
+.sortChevronUp {
+  transform: rotate(180deg);
+}
+
+.sortMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  min-width: 100%;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid rgba($primary, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(38, 22, 66, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: sortMenuIn 0.16s ease;
+}
+
+@keyframes sortMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.sortOption {
+.sortItem {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  font-size: 13px;
+  color: $ink;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.15s;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     color: $primary;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: #faf7ff;
   }
 }
 
-.sortMenu {
-  padding: 6px !important;
-  border: 1px solid rgba($primary, 0.1);
-  border-radius: 14px !important;
-  box-shadow: 0 12px 36px rgba(38, 22, 66, 0.12) !important;
-
-  :global(.ant-select-item-option) {
-    padding: 11px 12px;
-    border-radius: 9px;
-    font-size: 13px;
-    transition: background 0.15s;
-  }
-
-  :global(.ant-select-item-option + .ant-select-item-option) {
-    margin-top: 4px;
-  }
-
-  :global(.ant-select-item-option-selected) {
-    background: #f3edff !important;
-    color: $primaryDark;
-    font-weight: 600;
-  }
-
-  :global(.ant-select-item-option-active:not(.ant-select-item-option-selected)) {
-    background: #faf7ff;
-  }
+.sortItemOn {
+  background: #f3edff;
+  color: $primaryDark;
+  font-weight: 600;
 }
 
 .grid {
@@ -184,7 +223,31 @@ $shadow: 0 3px 20px rgba(8, 15, 52, 0.08);
   justify-content: center;
   font-size: 15px;
   color: $primary;
-  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.roomSlider {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.favAlert {
+  margin-bottom: 16px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 0;
+  color: #6b7280;
 }
 
 .cbody {
@@ -386,19 +449,7 @@ $shadow: 0 3px 20px rgba(8, 15, 52, 0.08);
   }
 
   .toolbarRight {
-    gap: 10px;
-  }
-
-  .sort {
-    padding: 8px 12px;
-
-    .sortLabel {
-      display: none;
-    }
-
-    .sortSelect {
-      min-width: 130px;
-    }
+    display: none;
   }
 
   .pageNav {

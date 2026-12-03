@@ -105,6 +105,9 @@ function ListingForm(props: ListingFormProps) {
                             onFinish={onFinish}
                             form={form}
                         >
+                            <Form.Item name='version' hidden>
+                                <Input type='hidden' />
+                            </Form.Item>
                             {/* LISTING ID */}
                             <div className={styles['inputItem']}>
                                 <p className={styles['titleSection']}>Mã phòng</p>
