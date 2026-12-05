@@ -90,6 +90,15 @@ export default function PaymentUISuccess() {
   const imageSrc = roomInfo?.images && roomInfo.images.length > 0 ? roomInfo.images[0].path : noImage;
   const isSuccess = resultStatus === 'SUCCESS'
   const isCancelled = resultStatus === 'CANCELLED'
+  const resolvedBookingCode = bookingDetail?.bookingCode || bookingCode
+  const handleViewDetail = () => {
+    if (resolvedBookingCode) {
+      router.push(`/booking-list/${resolvedBookingCode}`)
+      return
+    }
+
+    router.push('/booking-list')
+  }
   const handleRetry = () => {
     if (isCancelled) {
       router.push('/booking')
@@ -261,7 +270,7 @@ export default function PaymentUISuccess() {
             icon={<ArrowRightOutlined />}
             iconPosition="end"
             className={`${styles.detailBtn} ${styles[resultStatus.toLowerCase()]}`}
-            onClick={isSuccess ? undefined : handleRetry}
+            onClick={isSuccess ? handleViewDetail : handleRetry}
           >
             {statusContent.detailButton}
           </Button>
