@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Popover } from 'antd';
 import styles from './Header.module.scss';
@@ -9,20 +9,17 @@ import { handleCheckUserTokenExits } from '@/common/FunctionCommon/FunctionCommo
 import AccoutMenuPopup from './AccoutMenuPopup';
 import type { RootState } from '@/Redux/store';
 
+const subscribeNoop = () => () => {};
+
 function LoginBtn() {
     const dispatch = useDispatch();
 
     const [isOpenPopover, setOpenPopover] = useState<boolean>(false);
-    const [mounted, setMounted] = useState<boolean>(false);
+    const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
-    // ✅ Hook phải nằm trước mọi return
     const { usernameLogin } = useSelector(
         (state: RootState) => state.signInSlice
     );
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     // ✅ Sau khi gọi hết Hooks mới được return
     if (!mounted) return null;

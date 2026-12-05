@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Popover } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -72,11 +72,15 @@ const MOCK_NOTIFICATIONS: AppNotification[] = [
     },
 ];
 
+const subscribeNoop = () => () => {};
+
 function NotificationBell() {
     const [isOpen, setIsOpen] = useState(false);
     const [notifications, setNotifications] = useState<AppNotification[]>(MOCK_NOTIFICATIONS);
+    const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
-    if (!handleCheckUserTokenExits()) return null;
+    // Đọc cookie chỉ sau khi mounted để tránh hydration mismatch
+    if (!mounted || !handleCheckUserTokenExits()) return null;
 
     const unreadCount = notifications.filter((n) => !n.isRead).length;
 
