@@ -19,7 +19,7 @@ function CreateListingButton() {
                     <div className={styles['info']}>
                         <div className={styles['div_title']}>
                             <div className={styles['title']}>
-                                <p>{'Create a listing'}</p>
+                                <p>{'Tạo tin đăng'}</p>
                             </div>
                         </div>
                     </div>

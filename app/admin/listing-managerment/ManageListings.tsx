@@ -36,7 +36,8 @@ interface filterDataType {
 }
 interface filterDataQueryType {
     currentPage: number,
-    pageSize: number
+    pageSize: number,
+    search?: string
 }
 
 function ManageListings(props: ManageListingsType) {
@@ -57,6 +58,7 @@ function ManageListings(props: ManageListingsType) {
     const { push } = useRouter()
     const [isReset, setIsRest] = useState(false)
     const [currentPage, setCurrentPage] = useState(pageIndex)
+    const [searchValue, setSearchValue] = useState('')
     const [trigger, result] = useLazyGetRoomsQuery()
     const { data, isFetching, error } = result
     // useEffect(() => {
@@ -172,14 +174,29 @@ function ManageListings(props: ManageListingsType) {
 
     const queryToCallAPi = (filterData: filterDataQueryType, isCache: boolean) => { //dangcode
         // const { limitParams, offsetParams } = filterData
-        const { currentPage, pageSize } = filterData
+        const { currentPage, pageSize, search } = filterData
 
-        let payloadFilter = {
+        let payloadFilter: filterDataQueryType = {
             currentPage,
             pageSize,
         }
+        if (search) {
+            payloadFilter.search = search
+        }
         console.log('payloadFilter:', payloadFilter)
         trigger({ data: payloadFilter }, isCache)
+    }
+
+    const handleSearch = (): void => {
+        setIsRest(true)
+        setCurrentPage(pageIndex)
+        setLoadingMoreBtn(false)
+        const filterData: filterDataQueryType = {
+            currentPage: 1,
+            pageSize: DEFAULT_LIMIT,
+            search: searchValue.trim()
+        }
+        queryToCallAPi(filterData, false)
     }
 
     const updateDataToStore = (filterData: filterDataType): void => {
@@ -222,7 +239,28 @@ function ManageListings(props: ManageListingsType) {
     return (
         <div className={styles['manageListings']}>
             <div className={styles['manageListingsContainer']}>
-                <p className={styles['titlePage']}>MANAGE LISTINGS</p>
+                <p className={styles['titlePage']}>DANH SÁCH PHÒNG</p>
+                <div className={styles['searchBar']}>
+                    <input
+                        type='text'
+                        className={styles['searchInput']}
+                        placeholder='Tìm kiếm tin đăng...'
+                        value={searchValue}
+                        onChange={(e) => setSearchValue(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                handleSearch()
+                            }
+                        }}
+                    />
+                    <button
+                        type='button'
+                        className={styles['searchBtn']}
+                        onClick={handleSearch}
+                    >
+                        Tìm kiếm
+                    </button>
+                </div>
                 <div className={styles['list']}>
                     <div className={styles['listContainer'] + ' ' + styles[listings.length > 1 ? '' : 'emptyContainer']}>
                         <>
@@ -245,12 +283,12 @@ function ManageListings(props: ManageListingsType) {
                                         }
                                         {
                                             isShowBtnLoadmore && listings.length > 0 ?
-                                                <LoadmoreBtn handleLoadMore={handleLoadMore} isLoading={isLoadingMoreBtn} />
+                                                <LoadmoreBtn handleLoadMore={handleLoadMore} isLoading={isLoadingMoreBtn} text='Xem thêm' />
                                                 : ''
                                         }
                                     </>
                                 ) : (
-                                    <p className={styles['emptyData']}>No data</p>
+                                    <p className={styles['emptyData']}>Không có dữ liệu</p>
                                 )
                             }
                         </>
@@ -259,11 +297,13 @@ function ManageListings(props: ManageListingsType) {
             </div>
             <DeletePopup
                 isOpen={isOpenDeleteListing}
-                title={'Do you want to delete this room ?'}
+                title={'Bạn có muốn xóa phòng này không ?'}
                 subtitle=''
                 setOpenPopup={handleSetOpenConfirmDelete}
                 handleOk={handleConfirmDelete}
                 isLoading={isLoading}
+                textOk='Xóa'
+                textCancel='Hủy'
             />
             {countLoading === 0 && isLoading ? <Loading /> : <></>}
         </div>

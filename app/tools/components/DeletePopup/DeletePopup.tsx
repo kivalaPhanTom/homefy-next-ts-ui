@@ -11,10 +11,11 @@ interface DeletePopupType {
     setOpenPopup: (value: boolean) => void,
     handleOk: () => void,
     isLoading: boolean,
-    textOk?: string
+    textOk?: string,
+    textCancel?: string
 }
 function DeletePopup(props: DeletePopupType) {
-    const { isOpen, title, subtitle, setOpenPopup, handleOk, isLoading, textOk = 'Delete' } = props
+    const { isOpen, title, subtitle, setOpenPopup, handleOk, isLoading, textOk = 'Delete', textCancel = 'Cancel' } = props
     const handleCancel = () => {
         setOpenPopup(false)
     }
@@ -47,7 +48,7 @@ function DeletePopup(props: DeletePopupType) {
                         <div className={styles['footer']}>
                             <div className={styles['listBtnAction']}>
                                 <div className={styles['listBtnActionContainer']}>
-                                    <Button className={styles['btnItem'] + ' ' + styles['cancelBtn']} onClick={handleCancel}>Cancel</Button>
+                                    <Button className={styles['btnItem'] + ' ' + styles['cancelBtn']} onClick={handleCancel}>{textCancel}</Button>
                                     <Button onClick={handleOk} className={styles['btnItem'] + ' ' + styles['saveAndBackBtn']}> {isLoading ? <WavyLoading /> : textOk}</Button>
                                 </div>
                             </div>

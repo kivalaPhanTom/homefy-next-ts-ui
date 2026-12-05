@@ -51,6 +51,9 @@ export const getRoomsApi = createApi({
                 if (data.criteria) {
                     result = `${result}criteria=${data.criteria}&&`
                 }
+                if (data.search) {
+                    result = `${result}search=${data.search}&&`
+                }
                 return ({
                     url: result,
                     method: 'GET'
