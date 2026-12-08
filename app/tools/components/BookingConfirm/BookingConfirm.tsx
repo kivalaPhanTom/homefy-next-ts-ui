@@ -8,6 +8,7 @@ import {
   Form,
   Grid,
   Input,
+  Radio,
   Row,
   Select,
   Tag
@@ -15,6 +16,7 @@ import {
 import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
+  CreditCardOutlined,
   LockOutlined,
   UserOutlined,
 } from "@ant-design/icons";
@@ -30,7 +32,7 @@ import { createBooking } from '@/Redux/Actions/BookingAction'
 import { responseGetDetailRooom } from '@/common/types/RoomTypes'
 import { useGetListingDetailQuery } from '@/RTK_Query/Listing_Query'
 import noImage from '@/assets/empty.webp'
-import { BookingData } from '@/tools/common/types/BookingType'
+import { BookingData, PaymentType } from '@/tools/common/types/BookingType'
 const { TextArea } = Input;
 const { useBreakpoint } = Grid;
 
@@ -42,6 +44,7 @@ export default function BookingConfirm() {
   const [contactPhone, setContactPhone] = useState('')
   const [contactEmail, setContactEmail] = useState('')
   const [specialRequest, setSpecialRequest] = useState('')
+  const [paymentType, setPaymentType] = useState<PaymentType>('ONLINE')
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const isMobile = !screens.md;
   const isTablet = screens.md && !screens.xl;
@@ -62,7 +65,8 @@ export default function BookingConfirm() {
       "checkOut": bookingData?.checkOut,
       "numGuest": bookingData?.numGuest,
       "totalPrice": bookingData?.totalPrice,
-      "description": specialRequest
+      "description": specialRequest,
+      "paymentType": paymentType
     })
     // Omit paymentMethod from booking data saved by earlier versions.
     Reflect.deleteProperty(data, 'paymentMethod')
@@ -74,8 +78,8 @@ export default function BookingConfirm() {
     dispatch(createBooking(payload))
   }
 
-  const handleNavigate = (bookingId: string): void => {
-    router.push(`/payment/${bookingId}`);
+  const handleNavigate = (path: string): void => {
+    router.push(path);
   }
 
   const handleBack = () => {
@@ -185,6 +189,48 @@ export default function BookingConfirm() {
                   />
                 </Form.Item>
 
+                <Form.Item label="Phương thức thanh toán" required>
+                  <Radio.Group
+                    className={styles.paymentTypeGroup}
+                    value={paymentType}
+                    onChange={(e) => setPaymentType(e.target.value as PaymentType)}
+                  >
+                    <Radio
+                      value="ONLINE"
+                      className={`${styles.paymentOption} ${paymentType === 'ONLINE' ? styles.paymentOptionActive : ''}`}
+                    >
+                      <div className={styles.paymentOptionContent}>
+                        <div className={styles.paymentOptionTitle}>
+                          Thanh toán online
+                          <Tag className={styles.holdTag} bordered={false}>
+                            Giữ phòng 10 phút
+                          </Tag>
+                        </div>
+                        <div className={styles.paymentOptionDesc}>
+                          Đặt cọc ngay để xác nhận phòng. Đơn sẽ tự động hủy nếu
+                          không hoàn tất thanh toán trong 10 phút.
+                        </div>
+                      </div>
+                    </Radio>
+
+                    <Radio
+                      value="AT_COUNTER"
+                      className={`${styles.paymentOption} ${paymentType === 'AT_COUNTER' ? styles.paymentOptionActive : ''}`}
+                    >
+                      <div className={styles.paymentOptionContent}>
+                        <div className={styles.paymentOptionTitle}>
+                          Thanh toán tại quầy khi nhận phòng
+                        </div>
+                        <div className={styles.paymentOptionDesc}>
+                          Phòng được giữ đến <strong>18:00 ngày nhận phòng</strong>.
+                          Quá giờ chưa thanh toán, phòng sẽ tự động hủy và nhả cho
+                          khách khác.
+                        </div>
+                      </div>
+                    </Radio>
+                  </Radio.Group>
+                </Form.Item>
+
                 <Checkbox defaultChecked>
                   Cập nhật thông tin này vào hồ sơ của tôi
                 </Checkbox>
@@ -198,7 +244,7 @@ export default function BookingConfirm() {
                       className={styles.paymentBtn}
                       onClick={continuePayment}
                     >
-                      Tiếp tục thanh toán
+                      {paymentType === 'AT_COUNTER' ? 'Hoàn tất đặt phòng' : 'Tiếp tục thanh toán'}
                       <ArrowRightOutlined />
                     </Button>
 
@@ -272,6 +318,28 @@ export default function BookingConfirm() {
                 </strong>
               </div>
 
+              <div className={styles.paymentNote}>
+                <CreditCardOutlined className={styles.paymentNoteIcon} />
+                <span>
+                  {paymentType === 'AT_COUNTER'
+                    ? <>Thanh toán <strong>{formatNumber(totalPrice)}đ tại quầy</strong> trước 18:00, ngày {bookingData?.checkIn || '—'}</>
+                    : <>Thanh toán <strong>{formatNumber(totalPrice)}đ qua VNPay</strong> ở bước tiếp theo</>}
+                </span>
+              </div>
+
+              {paymentType === 'AT_COUNTER' && (
+                <div className={styles.counterWarning}>
+                  <strong className={styles.counterWarningTitle}>
+                    Lưu ý quan trọng
+                  </strong>
+
+                  <p>
+                    Vui lòng thanh toán trước <strong>18:00 ngày {bookingData?.checkIn || '—'}</strong>.
+                    Quá giờ, phòng sẽ được tự động hủy và nhả cho khách khác.
+                  </p>
+                </div>
+              )}
+
               <div className={styles.cancelBox}>
                 <strong>
                   Miễn phí huỷ trước 3 ngày
@@ -300,8 +368,9 @@ export default function BookingConfirm() {
           <Button
             type="primary"
             size="large"
+            onClick={continuePayment}
           >
-            Tiếp tục thanh toán
+            {paymentType === 'AT_COUNTER' ? 'Hoàn tất đặt phòng' : 'Tiếp tục thanh toán'}
           </Button>
         </div>
       )}

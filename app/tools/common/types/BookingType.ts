@@ -1,5 +1,7 @@
 import type { RoomDetail } from './RoomTypes';
 
+export type PaymentType = 'ONLINE' | 'AT_COUNTER';
+
 export interface BookingData {
   roomId: string;
   code: string;
@@ -12,6 +14,9 @@ export interface BookingData {
   email?: string;
   phone?: string;
   description?: string;
+  paymentType?: PaymentType;
+  payment_type?: PaymentType;
+  payment_due_at?: string;
 }
 
 export interface BookingHistoryItem {
@@ -42,6 +47,8 @@ export interface BookingDetail {
   numGuest: number;
   paymentMethod?: string;
   payment_method?: string | null;
+  payment_type?: PaymentType;
+  payment_due_at?: string;
   status?: string;
   roomId: string;
   totalPrice: number;

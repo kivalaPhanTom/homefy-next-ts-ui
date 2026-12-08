@@ -210,6 +210,11 @@ export function saveLocalStorage(name: string, value: any): void {
     localStorage.setItem(name, JSON.stringify(value))
 }
 
+// 409 + code 1010: booking is no longer pending payment (expired / cancelled)
+export function isBookingExpiredError(error: any): boolean {
+    return error?.response?.status === 409 && error?.response?.data?.code === 1010
+}
+
 //get value from local storage
 // export function getLocalStorage(name_localstorage) {
 //     var result = localStorage.getItem(name_localstorage)

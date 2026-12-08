@@ -34,6 +34,7 @@ export default function PaymentUI(props: PaymentUIProps) {
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [paymentMethod, setPaymentMethod] = useState('')
   const [hasAgreedToTerms, setHasAgreedToTerms] = useState(false)
+  const [isCounterBooking, setIsCounterBooking] = useState(false)
   const { data, isFetching, error, refetch } = useGetListingDetailQuery(
     { roomId: bookingData?.roomId || '' },
     { skip: !bookingData?.roomId }
@@ -45,10 +46,16 @@ export default function PaymentUI(props: PaymentUIProps) {
       const raw = typeof window !== 'undefined' ? window.sessionStorage.getItem('BOOKING') : null
       if (!raw) return
       const data = JSON.parse(raw)
+      if (data?.payment_type === 'AT_COUNTER') {
+        setIsCounterBooking(true)
+        router.replace(`/payment-result/${bookingId}`)
+        return
+      }
       setBookingData(data)
     } catch (e) {
       // ignore parse errors
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleBack = () => {
@@ -65,19 +72,25 @@ export default function PaymentUI(props: PaymentUIProps) {
       data: {
         "bookingId": bookingId,
         "paymentMethod": paymentMethod,
-        "bankCode": "VCB"
+        "bankCode": "VCB",
+        "roomId": bookingData?.roomId
       },
       navigate: handleNavigate
     }
     dispatch(confirmPayment(payload))
   }
 
-  const handleNavigate = (bookingId: String): void => {
-    router.push(`/payment-result/${bookingId}`);
+  const handleNavigate = (path: string): void => {
+    router.push(path);
   }
 
   const imageSrc = roomInfo?.images && roomInfo.images.length > 0 ? roomInfo.images[0].path : noImage;
   const totalPrice: number = roomInfo && roomInfo.price ? Number(roomInfo.price) : 0
+
+  if (isCounterBooking) {
+    return null;
+  }
+
   return (
     <div className={styles.container}>
       {/* Header */}

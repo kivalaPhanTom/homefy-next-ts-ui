@@ -2,7 +2,7 @@ import { all, put, call, takeEvery } from 'redux-saga/effects'
 import { confirmPayment, paymentStatus } from '../Actions/PaymentAction'
 import { Service } from '@/Services/PaymentServices'
 import { getRefreshToken } from '../Actions/TokenAction'
-import { handleError } from '@/common/FunctionCommon/FunctionCommon'
+import { handleError, isBookingExpiredError } from '@/common/FunctionCommon/FunctionCommon'
 import { Notification } from '@/common/FunctionCommon/Notification'
 import { clearAuthen } from '../Actions/TokenAction'
 
@@ -20,7 +20,12 @@ function* handleConfirmPaymentApi(action:any): Generator<any, void, unknown> {
           }
 
 
-    } catch (error) {
+    } catch (error: any) {
+        if (isBookingExpiredError(error)) {
+            Notification.openNotificationError("Đơn đặt phòng đã hết hạn, vui lòng đặt lại")
+            const roomId = data?.roomId
+            if (navigate) navigate(roomId ? `/room-detail/${roomId}` : '/')
+        }
         // const payloadError = {
         //     error: error,
         //     functionDispatch: setAboutMeInfo,
