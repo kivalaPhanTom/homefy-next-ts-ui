@@ -1,0 +1,117 @@
+$primary: #2a4f58;
+$red: #d64545;
+$red-soft: #fdeaea;
+$text-dark: #172b2f;
+$text-gray: #616066;
+
+.modalBody {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 6px;
+}
+
+.modalHeader {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.modalHeaderDanger .modalIcon {
+    background: $red-soft;
+    color: $red;
+}
+
+.modalIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: $red-soft;
+    color: $red;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.modalTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: $text-dark;
+}
+
+.modalSubtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: $text-gray;
+}
+
+.warningBox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fff8e6;
+    color: #92600a;
+    font-size: 13px;
+    line-height: 1.5;
+
+    svg {
+        font-size: 18px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+}
+
+.reasonSection,
+.noteSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sectionLabel {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-dark;
+}
+
+.radioGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.radioItem {
+    margin-inline-start: 0;
+    padding: 10px 12px;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    background: #fbfbfc;
+}
+
+.footerActions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btnCancel {
+    border-radius: 10px;
+}
+
+.btnConfirmDanger {
+    border-radius: 10px;
+    background: $red;
+
+    &:hover {
+        background: #b93a3a !important;
+    }
+
+    &:disabled {
+        background: #d9d9d9 !important;
+    }
+}

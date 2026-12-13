@@ -61,6 +61,10 @@ function page() {
             link: '/admin/listing-managerment',
         },
         {
+            name: 'Manage Bookings',
+            link: '/admin/booking-managerment',
+        },
+        {
             name: 'Manage Applications',
             link: '/admin/application-managerment',
         },

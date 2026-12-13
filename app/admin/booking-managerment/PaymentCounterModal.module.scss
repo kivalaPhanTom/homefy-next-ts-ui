@@ -1,0 +1,196 @@
+$primary: #2a4f58;
+$primary-dark: #1e3a41;
+$accent: #d47536;
+$accent-soft: #fdeee2;
+$green: #1f9d55;
+$green-soft: #e4f6ea;
+$orange: #b45309;
+$orange-soft: #fdf3e3;
+$text-dark: #172b2f;
+$text-gray: #616066;
+
+.modalBody {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 6px;
+}
+
+.modalHeader {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.modalIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: $accent-soft;
+    color: $accent;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.modalTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: $text-dark;
+}
+
+.modalSubtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: $text-gray;
+}
+
+.summaryBox {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #ececec;
+    border-radius: 14px;
+    background: #fbfbfc;
+}
+
+.summaryRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+
+    > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: $text-gray;
+
+        svg {
+            font-size: 16px;
+        }
+    }
+
+    > strong {
+        color: $text-dark;
+        font-weight: 600;
+        text-align: right;
+    }
+}
+
+.amountDue {
+    font-size: 17px !important;
+    color: $accent !important;
+    font-weight: 700 !important;
+}
+
+.cashSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cashLabel {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-dark;
+}
+
+.cashInput {
+    width: 100%;
+
+    :global(.ant-input-number-input) {
+        font-size: 20px;
+        font-weight: 700;
+        color: $text-dark;
+    }
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.suggestion {
+    padding: 7px 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 999px;
+    background: #fff;
+    color: $text-dark;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+        border-color: $accent;
+        color: $accent;
+    }
+}
+
+.suggestionActive {
+    border-color: $accent;
+    background: $accent-soft;
+    color: $accent;
+    font-weight: 600;
+}
+
+.changeBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #f4f4f5;
+    color: $text-gray;
+    font-size: 14px;
+    text-align: center;
+
+    strong {
+        font-size: 26px;
+        font-weight: 700;
+    }
+}
+
+.changeBoxOk {
+    background: $green-soft;
+    color: $green;
+
+    span {
+        color: #16804a;
+    }
+}
+
+.changeBoxMissing {
+    background: $orange-soft;
+    color: $orange;
+}
+
+.footerActions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btnCancel {
+    border-radius: 10px;
+}
+
+.btnConfirm {
+    border-radius: 10px;
+    background: $primary;
+
+    &:hover {
+        background: $primary-dark !important;
+    }
+
+    &:disabled {
+        background: #d9d9d9 !important;
+    }
+}
