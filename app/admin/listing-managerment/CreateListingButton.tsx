@@ -12,7 +12,7 @@ function CreateListingButton() {
                 <div className={styles['addItemContainer']}>
                     <Link href={`/admin/listing_creation`} className={styles['linkImg']}>
                         <div className={styles['div_img']}>
-                            <Image src={iconCreate} alt='product image' className={styles['iconCreate']}/>
+                            <Image src={iconCreate} alt='product image' className={styles['iconCreate']} loading='eager'/>
                         </div>
                     </Link>
 

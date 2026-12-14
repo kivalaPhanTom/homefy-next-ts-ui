@@ -8,6 +8,7 @@ import Header from '@/app/tools/components/Header/Header'
 import LoginPopup from '@/app/tools/components/LoginPopup/LoginPopup'
 import SignUpPopup from '@/app/tools/components/SignUpPopup/SignUpPopup'
 import ForgotPasswordPopup from '@/app/tools/components/ForgotPasswordPopup/ForgotPasswordPopup'
+import SocketClient from '@/components/SocketClient/SocketClient'
 
 import './globals.css'
 const geistSans = localFont({
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <LoginPopup />
             <SignUpPopup />
             <ForgotPasswordPopup />
+            <SocketClient />
           </div>
         </StoreProvider>
       </body>

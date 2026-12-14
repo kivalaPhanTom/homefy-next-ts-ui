@@ -47,6 +47,7 @@ function ProductListingItem(props: ProductListingItemType) {
                                             src={imageSrc}
                                             alt='product image'
                                             sizes="(max-width: 768px) 100vw, 33vw"
+                                            loading='eager'
                                         />
                                     )}
                                 </div>

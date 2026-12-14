@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSelector, useDispatch } from 'react-redux'
 
@@ -40,8 +40,15 @@ interface filterDataQueryType {
     search?: string
 }
 
+const subscribeTokenChange = () => () => {}
+
 function ManageListings(props: ManageListingsType) {
     const dispatch = useDispatch()
+    const hasToken = useSyncExternalStore(
+        subscribeTokenChange,
+        handleCheckUserTokenExits,
+        () => null
+    )
     const [itemDeleted, setItemDeleted] = useState<roomObjectType | null>(null)
     const [countLoading, setLoadingState] = useState(0)
     const [isFirstLoading, setIsFirstLoading] = useState(false)
@@ -265,7 +272,7 @@ function ManageListings(props: ManageListingsType) {
                     <div className={styles['listContainer'] + ' ' + styles[listings.length > 1 ? '' : 'emptyContainer']}>
                         <>
                             {
-                                handleCheckUserTokenExits() ? (
+                                hasToken === null ? null : hasToken ? (
                                     <>
                                         <div className={styles['item'] + ' ' + styles[listings.length > 1 ? 'flexQuantityLarge1' : '']}>
                                             <CreateListingButton />
