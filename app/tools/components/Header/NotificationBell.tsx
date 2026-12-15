@@ -1,6 +1,8 @@
 'use client'
-
 import { useState, useSyncExternalStore } from 'react';
+// useSyncExternalStore là hook của React dùng để kết nối component với state nằm ngoài React. Nó nhận 2 hàm:
+// subscribe (ở đây là subscribeNotificationsStore) — đăng ký lắng nghe, store gọi lại khi có thay đổi → component re-render
+// getSnapshot (getNotificationsSnapshot) — trả về data hiện tại để render
 import { Popover } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -14,20 +16,20 @@ import {
 } from 'react-icons/hi2';
 import styles from './NotificationBell.module.scss';
 import { handleCheckUserTokenExits } from '@/common/FunctionCommon/FunctionCommonForClientComponent';
+import {
+    getNotificationsSnapshot,
+    markAllRead as markAllReadStore,
+    markRead as markReadStore,
+    setNotificationsList,
+    subscribeNotificationsStore,
+    type AppNotification,
+} from '@/Services/notificationStore';
+import { Service } from '@/Services/UserServices';
 
 dayjs.extend(relativeTime);
 dayjs.locale('vi');
 
 type NotificationType = 'booking' | 'payment' | 'promo' | 'system';
-
-interface AppNotification {
-    id: number;
-    type: NotificationType;
-    title: string;
-    description: string;
-    time: string;
-    isRead: boolean;
-}
 
 const TYPE_ICON: Record<NotificationType, React.ReactNode> = {
     booking: <HiOutlineCalendarDays />,
@@ -36,47 +38,11 @@ const TYPE_ICON: Record<NotificationType, React.ReactNode> = {
     system: <HiOutlineInformationCircle />,
 };
 
-// TODO: thay bằng API thật khi backend có bảng notifications
-const MOCK_NOTIFICATIONS: AppNotification[] = [
-    {
-        id: 1,
-        type: 'booking',
-        title: 'Đặt phòng thành công',
-        description: 'Bạn đã đặt phòng "Ocean View Homestay" cho 2 khách. Kiểm tra email để xem chi tiết.',
-        time: dayjs().subtract(15, 'minutes').toISOString(),
-        isRead: false,
-    },
-    {
-        id: 2,
-        type: 'payment',
-        title: 'Thanh toán hoàn tất',
-        description: 'Giao dịch 1.200.000đ cho booking #HF1024 đã được xác nhận.',
-        time: dayjs().subtract(2, 'hours').toISOString(),
-        isRead: false,
-    },
-    {
-        id: 3,
-        type: 'promo',
-        title: 'Ưu đãi cuối tuần',
-        description: 'Giảm 20% cho các đặt phòng từ thứ Sáu đến Chủ Nhật này. Nhập mã HOMEFY20.',
-        time: dayjs().subtract(1, 'day').toISOString(),
-        isRead: false,
-    },
-    {
-        id: 4,
-        type: 'system',
-        title: 'Chào mừng đến HOMEFY',
-        description: 'Tài khoản của bạn đã sẵn sàng. Khám phá các chỗ nghỉ tuyệt vời ngay!',
-        time: dayjs().subtract(3, 'days').toISOString(),
-        isRead: true,
-    },
-];
-
-const subscribeNoop = () => () => {};
+const subscribeNoop = () => () => { };
 
 function NotificationBell() {
     const [isOpen, setIsOpen] = useState(false);
-    const [notifications, setNotifications] = useState<AppNotification[]>(MOCK_NOTIFICATIONS);
+    const notifications: AppNotification[] = useSyncExternalStore(subscribeNotificationsStore, getNotificationsSnapshot);
     const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
     // Đọc cookie chỉ sau khi mounted để tránh hydration mismatch
@@ -84,12 +50,35 @@ function NotificationBell() {
 
     const unreadCount = notifications.filter((n) => !n.isRead).length;
 
+    // Optimistic: đổi UI qua store NGAY, DB cập nhật ngầm phía sau
+    // (lỗi API chỉ warn - lần mở chuông sau sẽ load lại trạng thái thật từ server)
     const handleMarkAllRead = (): void => {
-        setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+        markAllReadStore();
+        Service.markAllNotificationsReadApi().catch((e) =>
+            console.warn('[NotificationBell] Không đánh dấu tất cả đã đọc được', e),
+        );
     };
 
-    const handleClickItem = (id: number): void => {
-        setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+    const handleClickItem = (id: string): void => {
+        markReadStore(id);
+        Service.markNotificationReadApi(id).catch((e) =>
+            console.warn('[NotificationBell] Không đánh dấu đã đọc được', e),
+        );
+    };
+
+    // Load lịch sử notification từ DB mỗi lần mở Popover (server luôn trả newest-first)
+    const loadHistory = async (): Promise<void> => {
+        try {
+            const res = await Service.getUserNotificationsApi(0, 10);
+            setNotificationsList(res?.data?.result ?? []);
+        } catch (e) {
+            console.warn('[NotificationBell] Không load được lịch sử notification', e);
+        }
+    };
+
+    const handleOpenChange = (open: boolean): void => {
+        setIsOpen(open);
+        if (open) void loadHistory();
     };
 
     const panel = (
@@ -135,7 +124,7 @@ function NotificationBell() {
     return (
         <Popover
             open={isOpen}
-            onOpenChange={setIsOpen}
+            onOpenChange={handleOpenChange}
             trigger='click'
             placement='bottomRight'
             arrow={false}

@@ -12,6 +12,9 @@ export const Service = {
     resetPasswordApi,
     updateUserProfileApi,
     getUserProfileApi,
+    getUserNotificationsApi,
+    markNotificationReadApi,
+    markAllNotificationsReadApi,
     changePasswordApi
 }
 const servicePattern = {
@@ -26,6 +29,8 @@ const servicePattern = {
     resetPassword:'users/reset-password',
     updateUserProfile:'users/profile/me/update',
     getUserProfile:'users/profile/me',
+    getUserNotifications:'notification/notifications',
+    markAllNotificationsRead:'notification/notifications/read-all',
     changePassword:'users/change_password'
 }
 
@@ -61,6 +66,18 @@ function updateUserProfileApi(data:any) {
 }
 function getUserProfileApi() {
     return homefyInstanceGet.get(servicePattern.getUserProfile);
+}
+// Lịch sử notification của user đang login, đi qua gateway: /api/v1/notification/notifications
+function getUserNotificationsApi(page: number = 0, size: number = 10) {
+    return homefyInstanceGet.get(servicePattern.getUserNotifications, { params: { page, size } });
+}
+// Đánh dấu 1 notification đã đọc (backend chặn đọc hộ: chỉ update nếu noti thuộc user trong JWT)
+function markNotificationReadApi(id: string) {
+    return homefyInstancePut.put(`${servicePattern.getUserNotifications}/${id}/read`);
+}
+// Đánh dấu TẤT CẢ notification đã đọc
+function markAllNotificationsReadApi() {
+    return homefyInstancePut.put(servicePattern.markAllNotificationsRead);
 }
 function changePasswordApi(data:any) {
     return homefyInstancePut.put(servicePattern.changePassword, data);
