@@ -2,7 +2,6 @@ import Link from 'next/link'
 import styles from './RoomItem.module.scss'
 import { CiLocationOn } from "react-icons/ci";
 import { CiCalendar } from "react-icons/ci";
-import { HiOutlineHome } from "react-icons/hi2";
 import { LiaBathSolid } from "react-icons/lia";
 import { CiUser } from "react-icons/ci";
 import { IoBedOutline } from "react-icons/io5";
@@ -20,12 +19,24 @@ function renderBedSizeName(code: string): string {
     }
     return result
 }
+
+function renderBathroomTypeName(code: string): string {
+    let result = ''
+    for (let i = 0; i < bathroom_type.length; i++) {
+        if (code === bathroom_type[i].code) {
+            result = bathroom_type[i].name
+            break
+        }
+    }
+    return result
+}
 interface imageObj {
     id: string;
     path: string;
 }
 interface dataDetail {
     id: string;
+    code: string;
     address: string;
     bed_size: string;
     bathroom_type: string;
@@ -34,6 +45,7 @@ interface dataDetail {
     num_bathroom: number;
     num_bedroom: number;
     price: number;
+    max_guests: number;
 }
 interface RoomItemProps {
     data: dataDetail;
@@ -57,7 +69,7 @@ const RoomItem = (props: RoomItemProps) => {
                     <div className={styles['type']}>
                         <Link href={`/room-detail/${data.id}`} className={styles['linkRoom']}>
                             <div className={styles['typeBtn']}>
-                                <p>private house</p>
+                                <p>{data.code}</p>
                             </div>
                         </Link>
 
@@ -68,7 +80,7 @@ const RoomItem = (props: RoomItemProps) => {
                         <Link href={`/room-detail/${data.id}`} className={styles['roomElement']}>
                             <div className={styles['first']}>
                                 <p><span className={styles['price']}>{formatNumber(data.price)}đ</span> / <span className={styles['price']}>đêm</span></p>
-                                <p className={styles['typeRoom']}>{data.bed_size ? renderBedSizeName(data.bed_size) : ''} bed</p>
+                                <p className={styles['typeRoom']}>{data.bed_size ? renderBedSizeName(data.bed_size) : ''}</p>
                                 <div className={styles['divAddress']}>
                                     <CiLocationOn className={styles['locationIcon']} />
                                     <p>{data.address}</p>
@@ -78,32 +90,32 @@ const RoomItem = (props: RoomItemProps) => {
                             <div className={styles['second']}>
                                 <div className={styles['flexItem']}>
                                     <CiCalendar className={styles['iconItem']} />
-                                    <p className={styles['itemLabel']}>{data.date_available ? <>available <span>{renderTextDayMonthValue(data.date_available)}</span></> : 'Not available now'}  </p>
+                                    <p className={styles['itemLabel']}>{data.date_available ? <>Có từ <span>{renderTextDayMonthValue(data.date_available)}</span></> : 'Chưa khả dụng'}  </p>
                                 </div>
-                                <div className={styles['flexItem']}>
-                                    <HiOutlineHome className={styles['iconItem']} />
-                                    <p className={styles['itemLabel']}>private house</p>
-                                </div>
-                                <div className={styles['flexItem']}>
-                                    <LiaBathSolid className={styles['iconItem']} />
-                                    <p className={styles['itemLabel']}>Private (outside bedroom)</p>
-                                </div>
-                                <div className={styles['flexItem']}>
-                                    <CiUser className={styles['iconItem']} />
-                                    <p className={styles['itemLabel']}>sleeps max 2</p>
-                                </div>
+                                {data.max_guests ? (
+                                    <div className={styles['flexItem']}>
+                                        <CiUser className={styles['iconItem']} />
+                                        <p className={styles['itemLabel']}>Tối đa <span>{formatNumber(data.max_guests)}</span> khách</p>
+                                    </div>
+                                ) : null}
+                                {data.bathroom_type ? (
+                                    <div className={styles['flexItem']}>
+                                        <LiaBathSolid className={styles['iconItem']} />
+                                        <p className={styles['itemLabel']}>{renderBathroomTypeName(data.bathroom_type)}</p>
+                                    </div>
+                                ) : null}
                             </div>
                             <div className={styles['line']}></div>
                             <div className={styles['third']}>
-                                <p className={styles['theHouse']}>The house:</p>
+                                <p className={styles['theHouse']}>Nhà:</p>
                                 <div className={styles['houseInfo']}>
                                     <div className={styles['flexItem']}>
                                         <IoBedOutline className={styles['iconItem']} />
-                                        <p className={styles['itemLabel']}>{formatNumber(data.num_bedroom)} bedroom</p>
+                                        <p className={styles['itemLabel']}>{formatNumber(data.num_bedroom)} phòng ngủ</p>
                                     </div>
                                     <div className={styles['flexItem']}>
                                         <LiaBathSolid className={styles['iconItem']} />
-                                        <p className={styles['itemLabel']}>{formatNumber(data.num_bathroom)} bathroom</p>
+                                        <p className={styles['itemLabel']}>{formatNumber(data.num_bathroom)} phòng tắm</p>
                                     </div>
                                 </div>
                             </div>

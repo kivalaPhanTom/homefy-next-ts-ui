@@ -84,37 +84,37 @@ export const ocupationOptions: commonObject[] = [
 export const bathroom_type: commonObject[] = [
     {
         code: 'shared',
-        name: 'Shared'
+        name: 'Dùng chung'
     },
     {
         code: 'own',
-        name: 'Own'
+        name: 'Riêng'
     },
     {
         code: 'ensuite',
-        name: 'Ensuite'
+        name: 'Khép kín'
     }
 ]
 export const bed_size: commonObject[] = [
     {
         code: 'single',
-        name: 'Single'
+        name: 'Giường đơn'
     },
     {
         code: 'king_single',
-        name: 'King single'
+        name: 'Giường đơn lớn'
     },
     {
         code: 'double',
-        name: 'Double'
+        name: 'Giường đôi'
     },
     {
         code: 'queen',
-        name: 'Queen'
+        name: 'Giường Queen'
     },
     {
         code: 'king',
-        name: 'King'
+        name: 'Giường King'
     }
 ]
 export const CACHE_TIME = 500
