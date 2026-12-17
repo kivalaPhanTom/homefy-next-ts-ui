@@ -132,7 +132,7 @@ function NotificationBell() {
         >
             <button className={styles['bellBtn']} type='button' aria-label='Thông báo'>
                 <IoNotificationsOutline />
-                {unreadCount > 0 && <span className={styles['badge']}>{unreadCount > 9 ? '9+' : unreadCount}</span>}
+                {unreadCount > 0 && <span className={styles['badge']}>{unreadCount > 10 ? '10+' : unreadCount}</span>}
             </button>
         </Popover>
     );
