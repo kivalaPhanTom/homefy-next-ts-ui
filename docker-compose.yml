@@ -4,4 +4,4 @@ services:
     image: homefy/nextapp
     build: .
     ports:
-      - "3000:3000"
+      - "4000:3000"
