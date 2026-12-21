@@ -1,0 +1,227 @@
+@use "../../common/commonStyles.scss" as common;
+
+$accent: #7c3aed;
+$star-color: #facc15;
+
+.main {
+    padding: 4px 0 8px;
+}
+
+.summary {
+    display: flex;
+    gap: 40px;
+    padding: 24px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: common.$main-color4;
+}
+
+.summaryLeft {
+    width: 220px;
+    flex-shrink: 0;
+    @include common.centerItem;
+    flex-direction: column;
+}
+
+.score {
+    @include common.TheseasonsFont;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: common.$text-color7;
+}
+
+.summaryRate {
+    margin-top: 6px;
+    font-size: 18px;
+}
+
+.totalText {
+    margin: 6px 0 0;
+    font-size: common.$font14px;
+    color: #6b7280;
+}
+
+.writeBtn {
+    margin-top: 18px;
+    background-color: $accent;
+    border: none;
+    @include common.TheseasonsFont;
+
+    &:hover {
+        background-color: #6d28d9 !important;
+    }
+}
+
+.bars {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.barRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: common.$font14px;
+    color: #374151;
+}
+
+.barLabel {
+    width: 52px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.barTrack {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    overflow: hidden;
+}
+
+.barFill {
+    height: 100%;
+    border-radius: 999px;
+    background: $star-color;
+    transition: width 0.4s;
+}
+
+.barCount {
+    width: 30px;
+    flex-shrink: 0;
+    color: #6b7280;
+}
+
+.list {
+    margin-top: 4px;
+}
+
+.item {
+    padding: 22px 0;
+    border-bottom: 1px solid #f3f4f6;
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.itemHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.avatar {
+    flex-shrink: 0;
+    font-weight: 600;
+}
+
+.itemInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.itemName {
+    margin: 0;
+    font-size: common.$font14px;
+    font-weight: 600;
+    color: common.$text-color7;
+}
+
+.itemRate {
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.itemMeta {
+    margin: 4px 0 0;
+    font-size: common.$font12px;
+    color: #9ca3af;
+}
+
+.dot {
+    margin: 0 4px;
+}
+
+.comment {
+    margin: 12px 0 0;
+    font-size: common.$font14px;
+    line-height: 1.7;
+    color: #374151;
+}
+
+.hostReply {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f9fafb;
+    border-left: 3px solid $accent;
+    border-radius: 0 10px 10px 0;
+}
+
+.hostReplyLabel {
+    margin: 0 0 4px;
+    font-size: common.$font12px;
+    font-weight: 600;
+    color: $accent;
+}
+
+.hostReplyText {
+    margin: 0;
+    font-size: common.$font14px;
+    line-height: 1.6;
+    color: #4b5563;
+}
+
+.moreBtn {
+    display: block;
+    margin: 20px auto 0;
+    padding: 10px 28px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    color: #374151 !important;
+
+    &:hover {
+        border-color: $accent;
+        color: $accent !important;
+    }
+}
+
+.empty {
+    padding: 40px 0;
+    text-align: center;
+    color: #9ca3af;
+    font-size: common.$font14px;
+}
+
+.emptyHint {
+    margin-top: 6px;
+    font-size: common.$font12px;
+}
+
+@media only screen and (max-width: 768px) {
+    .summary {
+        flex-direction: column;
+        gap: 24px;
+        padding: 20px;
+    }
+
+    .summaryLeft {
+        width: 100%;
+    }
+
+    .barLabel {
+        width: 44px;
+    }
+}

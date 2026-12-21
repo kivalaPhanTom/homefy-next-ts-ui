@@ -293,6 +293,46 @@ $green: #1f9d55;
   }
 }
 
+.reviewBtn {
+  padding: 11px 20px;
+  border: 1px solid $page-primary;
+  border-radius: 10px;
+  background: #fff;
+  color: $page-primary;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.15s ease;
+
+  &:hover {
+    background: #f5f3ff;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.reviewedBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border: 1px solid #e4f6ea;
+  border-radius: 10px;
+  background: #e4f6ea;
+  color: $green;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+  white-space: nowrap;
+
+  svg {
+    font-size: 15px;
+  }
+}
+
 .cancelBtn {
   padding: 11px 20px;
   border: 1px solid #d4d4d8;
@@ -374,6 +414,7 @@ $green: #1f9d55;
   }
 
   .detailBtn,
+  .reviewBtn,
   .cancelBtn {
     flex: 1;
   }

@@ -1,0 +1,177 @@
+@use "../../common/commonStyles.scss" as common;
+
+$accent: #7c3aed;
+$accent-light: #f5f3ff;
+
+.antDesignModal {
+    >div {
+        padding: 0 0 !important;
+        >div {
+            padding: 0 0 !important;
+        }
+    }
+}
+
+.modalHeader {
+    border-bottom: 1px solid common.$main-color15;
+    padding-bottom: 14px;
+}
+
+.modalHeaderContainer {
+    width: 90%;
+    @include common.centerLeftRight;
+    @include common.centerSpaceBetweenItem;
+}
+
+.modalContainerFullWidth {
+    overflow-y: auto;
+    max-height: 65vh;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.modalContainer {
+    width: 90%;
+    @include common.centerLeftRight;
+    padding-bottom: 8px;
+}
+
+.title {
+    font-size: common.$font16px;
+    font-weight: 600;
+    color: common.$text-color7;
+    margin: 0;
+}
+
+.iconClose {
+    font-size: 1rem;
+    color: common.$text-color6;
+    cursor: pointer;
+
+    &:hover {
+        color: common.$text-color7;
+    }
+}
+
+.bookingInfo {
+    margin: 0 0 16px;
+    font-size: common.$font12px;
+    color: common.$text-color3;
+}
+
+.blockLabel {
+    margin: 0 0 10px;
+    font-size: common.$font14px;
+    font-weight: 600;
+    color: common.$text-color7;
+}
+
+.required {
+    color: common.$errorColor;
+}
+
+.ratingBlock {
+    margin-bottom: 20px;
+}
+
+.rateControl {
+    font-size: 30px;
+}
+
+.tagsBlock {
+    margin-bottom: 20px;
+}
+
+.tagsList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid common.$main-color15;
+    border-radius: 999px;
+    background: common.$main-color4;
+    color: common.$text-color6;
+    font-size: common.$font12px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s;
+
+    &:hover {
+        border-color: $accent;
+        color: $accent;
+    }
+}
+
+.tagActive {
+    border-color: $accent;
+    background: $accent-light;
+    color: $accent;
+
+    &:hover {
+        background: $accent-light;
+        color: $accent;
+    }
+}
+
+.commentBlock {
+    margin-bottom: 4px;
+}
+
+.textAreaControl {
+    resize: none;
+}
+
+.footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid common.$main-color15;
+    @include common.centerFlexEndItem;
+
+    >* {
+        margin-left: 12px;
+    }
+}
+
+.btnItem {
+    padding: 9px 22px;
+    @include common.centerItem;
+    font-size: common.$font14px;
+    border: none;
+}
+
+.cancelBtn {
+    color: common.$text-color7 !important;
+    background: common.$main-color4;
+    border: 1px solid common.$main-color17 !important;
+    transition: 0.4s;
+    @include common.TheseasonsFont;
+
+    &:hover {
+        color: common.$text-color7 !important;
+        background-color: common.$main-color14 !important;
+        transition: 0.4s;
+    }
+}
+
+.submitBtn {
+    background-color: $accent;
+    color: white;
+    transition: 0.4s;
+    @include common.TheseasonsFont;
+
+    &:hover {
+        color: white !important;
+        background-color: #6d28d9 !important;
+        transition: 0.4s;
+    }
+}
+
+@media only screen and (min-width: 1024px) {
+    .iconClose {
+        font-size: 1.2rem;
+    }
+}

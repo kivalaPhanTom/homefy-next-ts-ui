@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useDispatch } from 'react-redux'
 import { CiLocationOn, CiUser } from 'react-icons/ci'
 import { IoBedOutline, IoMoonOutline } from 'react-icons/io5'
-import { AiFillCheckCircle } from 'react-icons/ai'
+import { AiFillCheckCircle, AiOutlineStar } from 'react-icons/ai'
 import styles from './page.module.scss'
 
 import noImage from '@/assets/empty.webp'
@@ -14,6 +14,7 @@ import { formatNumber } from '@/common/FunctionCommon/FunctionCommon'
 import { getBookingHistory } from '@/Redux/Actions/BookingAction'
 import { useAppSelector } from '@/Redux/store'
 import type { BookingHistoryItem } from '@/tools/common/types/BookingType'
+import WriteReviewPopup from '@/tools/components/WriteReviewPopup/WriteReviewPopup'
 
 interface BookingBadge {
   label: string
@@ -87,7 +88,10 @@ function mapBooking(booking: BookingHistoryItem, tab: Tab): Booking {
   }
 }
 
-function BookingCard({ booking, showCancel }: { booking: Booking; showCancel: boolean }) {
+function BookingCard({ booking, showCancel, showReview }: { booking: Booking; showCancel: boolean; showReview: boolean }) {
+  const [isReviewOpen, setIsReviewOpen] = useState(false)
+  const [isReviewed, setIsReviewed] = useState(false)
+
   return (
     <div className={styles.card}>
       <div className={styles.imageWrap}>
@@ -157,9 +161,33 @@ function BookingCard({ booking, showCancel }: { booking: Booking; showCancel: bo
               Xem chi tiết
             </button>
           )}
+          {showReview && (
+            isReviewed ? (
+              <button type='button' className={`${styles.detailBtn} ${styles.reviewedBtn}`} disabled>
+                <AiOutlineStar />
+                Đã đánh giá
+              </button>
+            ) : (
+              <button
+                type='button'
+                className={styles.reviewBtn}
+                onClick={() => setIsReviewOpen(true)}
+              >
+                Đánh giá ngay
+              </button>
+            )
+          )}
           {showCancel && <button className={styles.cancelBtn}>Hủy phòng</button>}
         </div>
       </div>
+
+      <WriteReviewPopup
+        isOpen={isReviewOpen}
+        roomName={booking.name}
+        bookingCode={booking.bookingCode}
+        setOpenPopup={setIsReviewOpen}
+        handleSubmit={() => setIsReviewed(true)}
+      />
     </div>
   )
 }
@@ -214,7 +242,12 @@ function Page() {
       {tabData === undefined ? null : mappedBookings.length > 0 ? (
         <div className={styles.cardList}>
           {mappedBookings.map((booking) => (
-            <BookingCard key={booking.id} booking={booking} showCancel={activeTab === 'Sắp tới'} />
+            <BookingCard
+              key={booking.id}
+              booking={booking}
+              showCancel={activeTab === 'Sắp tới'}
+              showReview={activeTab === 'Đã hoàn thành'}
+            />
           ))}
         </div>
       ) : (

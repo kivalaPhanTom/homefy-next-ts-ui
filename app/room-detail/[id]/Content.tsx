@@ -25,6 +25,7 @@ import { userLike, userRemoveLike, logOut } from '@/Redux/Actions/UserAction'
 import type { RootState } from '@/Redux/store';
 import SpinLoader from '@/app/tools/components/SpinLoader/SpinLoader';
 import RoomUnavailable from './RoomUnavailable';
+import ReviewSection from '@/components/ReviewSection/ReviewSection';
 import { likeActionType } from '@/common/types/RoomTypes'
 
 const { Option } = Select;
@@ -411,7 +412,7 @@ function Content(props: ContentProps) {
               {
                 key: "4",
                 label: "Đánh giá",
-                children: "Đánh giá"
+                children: <ReviewSection roomId={roomId} roomName={`${code} - ${name}`} />
               },
             ]}
           />
