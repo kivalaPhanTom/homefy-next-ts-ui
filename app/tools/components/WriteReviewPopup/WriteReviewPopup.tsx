@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Modal, Button, Form, Input, Rate, message } from 'antd'
 import { AiOutlineClose } from 'react-icons/ai'
 import styles from './WriteReviewPopup.module.scss'
+import { Service as ReviewService, getErrorMessage } from '@/tools/Services/ReviewServices'
 
 export interface ReviewFormValues {
     rating: number
@@ -14,6 +15,8 @@ interface WriteReviewPopupType {
     isOpen: boolean,
     roomName: string | null,
     bookingCode: string | null,
+    roomId: string | null,
+    bookingId: string | null,
     setOpenPopup: (value: boolean) => void,
     handleSubmit?: (values: ReviewFormValues) => void,
 }
@@ -28,11 +31,13 @@ const RATING_TAGS = [
 ]
 
 function WriteReviewPopup(props: WriteReviewPopupType) {
-    const { isOpen, roomName, bookingCode, setOpenPopup, handleSubmit } = props
+    const { isOpen, roomName, bookingCode, roomId, bookingId, setOpenPopup, handleSubmit } = props
     const [form] = Form.useForm()
     const [selectedTags, setSelectedTags] = useState<string[]>([])
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
     const handleCancel = () => {
+        if (isSubmitting) return
         form.resetFields()
         setSelectedTags([])
         setOpenPopup(false)
@@ -44,12 +49,29 @@ function WriteReviewPopup(props: WriteReviewPopupType) {
         )
     }
 
-    const handleFinish = (values: { rating: number, comment: string }) => {
-        message.success('Cảm ơn bạn đã đánh giá!')
-        handleSubmit?.({ ...values, tags: selectedTags })
-        form.resetFields()
-        setSelectedTags([])
-        setOpenPopup(false)
+    const handleFinish = async (values: { rating: number, comment: string }) => {
+        if (!roomId || !bookingId) {
+            message.error('Không tìm thấy thông tin đặt phòng để đánh giá')
+            return
+        }
+        setIsSubmitting(true)
+        try {
+            await ReviewService.createReview(roomId, {
+                bookingId,
+                rating: values.rating,
+                tags: selectedTags,
+                comment: values.comment,
+            })
+            message.success('Cảm ơn bạn đã đánh giá!')
+            handleSubmit?.({ ...values, tags: selectedTags })
+            form.resetFields()
+            setSelectedTags([])
+            setOpenPopup(false)
+        } catch (error) {
+            message.error(getErrorMessage(error, 'Gửi đánh giá thất bại, vui lòng thử lại'))
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
@@ -131,8 +153,8 @@ function WriteReviewPopup(props: WriteReviewPopupType) {
                             </div>
 
                             <div className={styles['footer']}>
-                                <Button className={styles['btnItem'] + ' ' + styles['cancelBtn']} onClick={handleCancel}>Hủy</Button>
-                                <Button htmlType="submit" className={styles['btnItem'] + ' ' + styles['submitBtn']}>Gửi đánh giá</Button>
+                                <Button disabled={isSubmitting} className={styles['btnItem'] + ' ' + styles['cancelBtn']} onClick={handleCancel}>Hủy</Button>
+                                <Button disabled={isSubmitting} loading={isSubmitting} htmlType="submit" className={styles['btnItem'] + ' ' + styles['submitBtn']}>Gửi đánh giá</Button>
                             </div>
                         </div>
                     </div>

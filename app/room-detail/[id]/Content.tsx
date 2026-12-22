@@ -80,6 +80,7 @@ function Content(props: ContentProps) {
   const [checkOutDate, setCheckOutDate] = useState<Dayjs | null>(null)
   const [guestCount, setGuestCount] = useState<number>(1)
   const [hasLikeState, setHasLikeState] = useState<boolean>(hasLike)
+  const [reviewSummary, setReviewSummary] = useState<{ average: number; total: number } | null>(null)
 
   useEffect(() => {
     const today = dayjs();
@@ -188,9 +189,12 @@ function Content(props: ContentProps) {
         </h1>
 
         <div className={styles["room-rating"]}>
-          <Rate disabled defaultValue={5} />
-
-          <span>4.8 (32 đánh giá)</span>
+          {reviewSummary && (
+            <>
+              <Rate disabled allowHalf value={reviewSummary.average} />
+              <span>{`${reviewSummary.average.toFixed(1)} (${reviewSummary.total} đánh giá)`}</span>
+            </>
+          )}
 
           <span className={styles["dot"]}>•</span>
 
@@ -412,7 +416,7 @@ function Content(props: ContentProps) {
               {
                 key: "4",
                 label: "Đánh giá",
-                children: <ReviewSection roomId={roomId} roomName={`${code} - ${name}`} />
+                children: <ReviewSection roomId={roomId} roomName={`${code} - ${name}`} onSummaryChange={setReviewSummary} />
               },
             ]}
           />

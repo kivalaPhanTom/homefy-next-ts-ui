@@ -21,6 +21,7 @@ import { setLoading } from '@/Redux/slices/LoadingSlice'
 import { useLazySearchAddressResultQuery } from '@/RTK_Query/SearchAddressResult'
 // import { convertSearchAddressOption } from '@/utils/SearchAddress_utils'
 import Loading from '@/app/tools/components/Loading/Loading'
+import ReviewSection from '@/components/ReviewSection/ReviewSection'
 import type { roomObjectToRedux, roomObjectType, updateRoomToReduxType } from '@/common/types/RoomTypes'
 import { addressOptionObject, searchAddressObjectType, searchAddressResultResponseType } from '@/common/types/RoomTypes'
 
@@ -349,26 +350,34 @@ function EditListingForm(props: EditListingFormProps) {
 
   return (
     <div>{listingInfo ? (
-      <ListingForm
-        form={form}
-        onFinish={onFinish}
-        listFirnishings={listFirnishings}
-        options={options}
-        fileList={fileList}
-        setFileList={setFileList}
-        description={description ? description : ""}
-        numberHousemates={numberHousemates}
-        countSubmit={countSubmit}
-        handleCancel={handleCancel}
-        handleSelectAddress={handleSelectAddress}
-        setKeySearch={setKeySearch}
-        handleSetListFirnishings={handleSetListFirnishings}
-        handleAddHousemates={handleAddHousemates}
-        handleChangeNumberOfHousemates={handleChangeNumberOfHousemates}
-        setDescription={setDescription}
-        setNumberHousemates={setNumberHousemates}
-        modePage='edit'
-      />
+      <>
+        <ListingForm
+          form={form}
+          onFinish={onFinish}
+          listFirnishings={listFirnishings}
+          options={options}
+          fileList={fileList}
+          setFileList={setFileList}
+          description={description ? description : ""}
+          numberHousemates={numberHousemates}
+          countSubmit={countSubmit}
+          handleCancel={handleCancel}
+          handleSelectAddress={handleSelectAddress}
+          setKeySearch={setKeySearch}
+          handleSetListFirnishings={handleSetListFirnishings}
+          handleAddHousemates={handleAddHousemates}
+          handleChangeNumberOfHousemates={handleChangeNumberOfHousemates}
+          setDescription={setDescription}
+          setNumberHousemates={setNumberHousemates}
+          modePage='edit'
+        />
+        <ReviewSection
+          roomId={roomId}
+          roomName={`${listingInfo.code} - ${listingInfo.name}`}
+          canReply
+          canWrite={false}
+        />
+      </>
     ) : ''}
       {countLoading === 0 && isLoading ? <Loading /> : <></>}
     </div>

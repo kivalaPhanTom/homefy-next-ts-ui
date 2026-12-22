@@ -15,6 +15,10 @@ import { getBookingHistory } from '@/Redux/Actions/BookingAction'
 import { useAppSelector } from '@/Redux/store'
 import type { BookingHistoryItem } from '@/tools/common/types/BookingType'
 import WriteReviewPopup from '@/tools/components/WriteReviewPopup/WriteReviewPopup'
+import {
+    Service as ReviewService,
+    normalizeReviewedBookingIds,
+} from '@/tools/Services/ReviewServices'
 
 interface BookingBadge {
   label: string
@@ -24,6 +28,7 @@ interface BookingBadge {
 interface Booking {
   id: string
   bookingCode: string
+  roomId: string
   name: string
   location: string
   image: string
@@ -75,6 +80,7 @@ function mapBooking(booking: BookingHistoryItem, tab: Tab): Booking {
   return {
     id: booking.bookingId,
     bookingCode: booking.bookingCode,
+    roomId: booking.roomId,
     name: booking.roomName,
     location: booking.address,
     image: booking.imgUrl && booking.imgUrl.trim() ? booking.imgUrl : noImage.src,
@@ -88,9 +94,8 @@ function mapBooking(booking: BookingHistoryItem, tab: Tab): Booking {
   }
 }
 
-function BookingCard({ booking, showCancel, showReview }: { booking: Booking; showCancel: boolean; showReview: boolean }) {
+function BookingCard({ booking, showCancel, showReview, isReviewed, onReviewed }: { booking: Booking; showCancel: boolean; showReview: boolean; isReviewed: boolean; onReviewed: () => void }) {
   const [isReviewOpen, setIsReviewOpen] = useState(false)
-  const [isReviewed, setIsReviewed] = useState(false)
 
   return (
     <div className={styles.card}>
@@ -185,8 +190,10 @@ function BookingCard({ booking, showCancel, showReview }: { booking: Booking; sh
         isOpen={isReviewOpen}
         roomName={booking.name}
         bookingCode={booking.bookingCode}
+        roomId={booking.roomId || null}
+        bookingId={booking.id || null}
         setOpenPopup={setIsReviewOpen}
-        handleSubmit={() => setIsReviewed(true)}
+        handleSubmit={onReviewed}
       />
     </div>
   )
@@ -195,6 +202,7 @@ function BookingCard({ booking, showCancel, showReview }: { booking: Booking; sh
 function Page() {
   const dispatch = useDispatch()
   const [activeTab, setActiveTab] = useState<Tab>('Sắp tới')
+  const [reviewedBookings, setReviewedBookings] = useState<Record<string, boolean>>({})
   const bookingHistory = useAppSelector((state) => state.bookingSlice?.bookingHistory ?? {})
 
   useEffect(() => {
@@ -202,6 +210,30 @@ function Page() {
       dispatch(getBookingHistory({ status: TAB_STATUS[tab] }))
     })
   }, [dispatch])
+
+  const completedBookings = useMemo(
+    () => (Array.isArray(bookingHistory['COMPLETED']) ? bookingHistory['COMPLETED'] : []),
+    [bookingHistory]
+  )
+
+  useEffect(() => {
+    const ids = completedBookings.map((booking) => booking.bookingId).filter(Boolean)
+    if (ids.length === 0) return
+    let cancelled = false
+    ReviewService.getReviewedBookings(ids)
+      .then((response) => {
+        if (cancelled) return
+        const reviewedMap: Record<string, boolean> = {}
+        normalizeReviewedBookingIds(response).forEach((id) => {
+          reviewedMap[id] = true
+        })
+        setReviewedBookings((prev) => ({ ...prev, ...reviewedMap }))
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [completedBookings])
 
   const statusKey = TAB_STATUS[activeTab]
   const tabData = bookingHistory[statusKey]
@@ -247,6 +279,8 @@ function Page() {
               booking={booking}
               showCancel={activeTab === 'Sắp tới'}
               showReview={activeTab === 'Đã hoàn thành'}
+              isReviewed={reviewedBookings[booking.id] ?? false}
+              onReviewed={() => setReviewedBookings((prev) => ({ ...prev, [booking.id]: true }))}
             />
           ))}
         </div>
