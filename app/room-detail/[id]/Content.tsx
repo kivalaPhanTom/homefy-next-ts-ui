@@ -369,7 +369,15 @@ function Content(props: ContentProps) {
                       <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
                         <li>Nhận phòng từ 14:00, trả phòng trước 12:00.</li>
                         <li>Vui lòng thông báo trước nếu đến sớm hoặc trả phòng muộn.</li>
-                        <li>Phòng sẽ được giữ đến 18:00 nếu không có thông báo trễ.</li>
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h3 style={{ margin: "0 0 4px" }}>Thanh toán &amp; giữ phòng</h3>
+                      <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
+                        <li>Thanh toán online: hoàn tất thanh toán trong vòng 10 phút kể từ khi đặt, quá hạn đặt phòng sẽ tự động bị hủy và phòng được nhả cho khách khác.</li>
+                        <li>Thanh toán tại quầy: phòng được giữ đến 18:00 ngày nhận phòng, quá 18:00 chưa thanh toán sẽ tự động bị hủy (no-show).</li>
+                        <li>Vui lòng mang theo mã đặt phòng khi đến nhận phòng.</li>
                       </ul>
                     </div>
 
@@ -398,16 +406,16 @@ function Content(props: ContentProps) {
                       <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
                         <li>Không mang vật nuôi vào phòng.</li>
                         <li>Khách chịu trách nhiệm bồi thường nếu làm hư hỏng tài sản.</li>
-                        <li>Khu nghỉ nghỉ không chịu trách nhiệm giữ tài sản quý của khách.</li>
+                        <li>Chủ nhà không chịu trách nhiệm giữ tài sản quý của khách.</li>
                       </ul>
                     </div>
 
                     <div>
                       <h3 style={{ margin: "0 0 4px" }}>Hủy phòng &amp; hoàn tiền</h3>
                       <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
-                        <li>Hủy miễn phí trước 3 ngày nhận phòng.</li>
-                        <li>Hủy trong vòng 3 ngày: hoàn 50% tiền phòng.</li>
-                        <li>No-show: không hoàn tiền.</li>
+                        <li>Hủy miễn phí khi đặt phòng chưa được thanh toán.</li>
+                        <li>Đặt phòng đã thanh toán online: hủy phòng không được hoàn tiền.</li>
+                        <li>No-show (không nhận phòng, không thông báo): không hoàn tiền.</li>
                       </ul>
                     </div>
                   </div>
@@ -497,8 +505,8 @@ function Content(props: ContentProps) {
           </h4>
 
           <p>
-            Hủy miễn phí trước 3 ngày
-            nhận phòng.
+            Hủy miễn phí khi đặt phòng chưa được thanh toán. Đặt phòng đã
+            thanh toán online không được hoàn tiền khi hủy.
           </p>
 
         </div>
